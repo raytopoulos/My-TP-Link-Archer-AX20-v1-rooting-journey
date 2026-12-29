@@ -8,6 +8,7 @@ Normally you need some usb to serial adapter but i have none so i used an rp2040
 Initially it kinda worked but eventually i started picking up noise in PuTTY when i pasted so i had claude make a python script to slowly paste and confirm it received the output back. Speaking of claude it did not like my framing of the whole endeavor as "reverse engineering" and downgraded me to opus 4.8 .
 
 <img width="1780" height="658" alt="image" src="https://github.com/user-attachments/assets/af857e71-a064-40db-8299-295ed8fac3ed" />
+<h4>(Imagine my surprise when opus 4.8 later found that TP-Link actually uses an ancient openwrt from 2012 that they somehow butchered to not have working ssh)</h4>
 <img width="508" height="202" alt="image" src="https://github.com/user-attachments/assets/47463cb7-82b5-4834-b153-dba5cfae57d2" />
 <br>
 It still did a good job but its slow and because i had opened my router i had to use mobile data for internet so it was even slower. Also it had me paste commands myself before i explicitly told it to do it on its own.
