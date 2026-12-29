@@ -1,0 +1,10 @@
+# ax20 startup - one command per line, run as root on every boot.
+# Lines starting with '#' are ignored.
+#
+# Programs you add with 'ax20ctl install <file>' live in /mnt/sda1/bin and are
+# copied to /tmp/ax20/bin (which is on PATH) each boot, so you can call them by
+# name here. Manage this file with:  ax20ctl enable "<cmd>" / disable <pat> / list
+#
+# examples:
+#   myloggerd --interval 60
+#   /tmp/ax20/bin/watchdog.sh &

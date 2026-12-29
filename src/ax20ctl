@@ -1,0 +1,43 @@
+#!/bin/sh
+# ax20ctl - manage custom boot programs. Everything lives on the USB; changes
+# need no serial and no flash. 'enable/install' take effect next boot, or now
+# with 'apply'.
+USB=/mnt/sda1
+BIN="$USB/bin"
+ST="$USB/startup.txt"
+RAM=/tmp/ax20/bin
+mkdir -p "$BIN" "$RAM" 2>/dev/null
+[ -f "$ST" ] || : > "$ST"
+c="$1"; [ $# -gt 0 ] && shift
+case "$c" in
+  list)
+    echo "-- programs ($BIN) --"; ls -1 "$BIN" 2>/dev/null
+    echo "-- startup.txt --"; cat -n "$ST" ;;
+  install)
+    f="$1"; n="${2:-$(basename "$f")}"
+    [ -f "$f" ] || { echo "no such file: $f"; exit 1; }
+    cp "$f" "$BIN/$n" && chmod 755 "$BIN/$n" && cp "$BIN/$n" "$RAM/$n" 2>/dev/null && chmod 755 "$RAM/$n" 2>/dev/null
+    echo "installed: $n   (available now in PATH)" ;;
+  uninstall)
+    n="$1"; [ -n "$n" ] || { echo "usage: ax20ctl uninstall <name>"; exit 1; }
+    rm -f "$BIN/$n" "$RAM/$n"; echo "uninstalled: $n" ;;
+  enable)
+    [ -n "$*" ] || { echo 'usage: ax20ctl enable "<command>"'; exit 1; }
+    echo "$*" >> "$ST"; echo "enabled on boot: $*" ;;
+  disable)
+    [ -n "$*" ] || { echo "usage: ax20ctl disable <pattern>"; exit 1; }
+    awk -v p="$*" '{ if (index($0,p)>0 && substr($0,1,1)!="#") print "#"$0; else print }' "$ST" > "$ST.tmp" && mv "$ST.tmp" "$ST"
+    echo "disabled lines matching: $*" ;;
+  apply)
+    cp -a "$BIN"/. "$RAM"/ 2>/dev/null; chmod -R 755 "$RAM" 2>/dev/null
+    while IFS= read -r l; do case "$l" in ''|\#*) continue ;; esac; echo "run: $l"; ( PATH="$PATH:$RAM"; eval "$l" ) & done < "$ST"
+    echo "applied (USB synced to RAM; startup run)" ;;
+  *)
+    echo "ax20ctl <cmd>:"
+    echo "  list                    show installed programs and startup entries"
+    echo "  install <file> [name]   add a program to the USB bin (on PATH)"
+    echo "  uninstall <name>        remove a program"
+    echo "  enable \"<command>\"      run <command> on every boot"
+    echo "  disable <pattern>       comment out matching startup lines"
+    echo "  apply                   sync USB->RAM and run startup now (no reboot)" ;;
+esac
