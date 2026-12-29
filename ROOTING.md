@@ -120,7 +120,7 @@ is broken. Two working options:
 
 ### 6a. Real SSH — a patched dropbear (recommended, what this unit runs)
 
-Build a dropbear fork that allocates the pty the **busybox way** (`/dev/ptmx` +
+Build a dropbear fork ([or use mine](https://github.com/raytopoulos/dropbear)) that allocates the pty the **busybox way** (`/dev/ptmx` +
 `TIOCSPTLCK`/`TIOCGPTN`, **skip `grantpt`**). A `dropbearmulti` built that way is
 full real SSH (crypto, scp/sftp, port-forwarding). Install it the **USB way** so
 SSH is only on when the stick is inserted (see section 7 for `ax20ctl`):
